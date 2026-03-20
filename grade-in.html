@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade In — Farm Made Traceability</title>
+  <meta name="description" content="Farm Made Grade In Stage — Start egg grading sessions">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stages-common.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.png" alt="Farm Made Foods">
+      <h1>FARM MADE</h1>
+      <span>Internal Traceability</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Processing Stages</div>
+      <a href="inward.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
+        Inward
+      </a>
+      <a href="grade-in.html" class="active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        Grade In
+      </a>
+      <a href="grade-out.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+        Grade Out
+      </a>
+      <a href="packing.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+        Packing
+      </a>
+    </nav>
+    <div class="sidebar-footer">v1.0.0 &middot; Internal Use Only</div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <span class="topbar-title">Grade In — Start Grading</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">ADMIN</span>
+        <span class="topbar-meta" id="headerDate"></span>
+        <div class="topbar-avatar">AD</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+
+      <!-- KPI -->
+      <div class="kpi-grid animate-in">
+        <div class="kpi-card">
+          <div class="kpi-card-label">Active Sessions</div>
+          <div class="kpi-card-value green" id="statActiveSessions">0</div>
+          <div class="kpi-card-sub">currently grading</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Total Ungraded</div>
+          <div class="kpi-card-value" id="statTotalUngraded">0</div>
+          <div class="kpi-card-sub">eggs queued</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Completed Today</div>
+          <div class="kpi-card-value blue" id="statCompletedToday">0</div>
+          <div class="kpi-card-sub">sessions done</div>
+        </div>
+      </div>
+
+      <!-- QR Scan Bar -->
+      <div class="qr-scan-bar animate-in" style="animation-delay:0.05s">
+        <div class="qr-text">
+          Scan Flock QR
+          <small>Load flock data from inward stage for grading</small>
+        </div>
+        <button class="btn-scan" onclick="openScanModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/></svg>
+          Scan QR
+        </button>
+      </div>
+
+      <!-- Available Flocks from Inward -->
+      <div class="data-table-wrapper animate-in" style="animation-delay:0.08s" id="availableFlocksCard">
+        <div class="data-table-header">
+          <h2>Available Flocks from Inward</h2>
+        </div>
+        <div style="padding:16px 20px;" id="availableFlocks"></div>
+        <div class="empty-state" id="noFlocks" style="display:none;padding:24px;">
+          <div class="icon">—</div>
+          <p>No inward entries available. Add entries from the Inward stage first.</p>
+        </div>
+      </div>
+
+      <!-- Entry Form -->
+      <div class="form-card animate-in" style="animation-delay:0.1s">
+        <div class="form-card-header">
+          <span class="form-card-title">New Grading Session</span>
+          <button class="btn btn-sm btn-secondary" onclick="resetForm()">Clear</button>
+        </div>
+        <div class="form-card-body">
+          <form id="gradeInForm" onsubmit="submitGradeIn(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Date <span class="required">*</span></label>
+                <input type="date" class="form-input" id="gradeDate" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Farm Name</label>
+                <input type="text" class="form-input" id="farmName" placeholder="Auto-filled from inward" readonly style="background:var(--bg-base);">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Flock Name <span class="required">*</span></label>
+                <div class="autocomplete-wrapper">
+                  <input type="text" class="form-input" id="flockName" placeholder="e.g. Flock A-12" required autocomplete="off">
+                  <div class="autocomplete-list" id="flockNameList"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ungraded Egg Count <span class="required">*</span></label>
+                <input type="number" class="form-input" id="ungradedEgg" placeholder="e.g. 5400" min="0" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Handling Egg <span class="required">*</span></label>
+                <input type="number" class="form-input" id="handlingEgg" placeholder="e.g. 120" min="0" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Grade By <span class="required">*</span></label>
+                <div class="autocomplete-wrapper">
+                  <input type="text" class="form-input" id="gradeBy" placeholder="e.g. Machine A / Manual" required autocomplete="off">
+                  <div class="autocomplete-list" id="gradeByList"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Start Time <span class="required">*</span></label>
+                <input type="time" class="form-input" id="startTime" required>
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label">Incharge / Staff <span class="required">*</span></label>
+                <div class="autocomplete-wrapper">
+                  <input type="text" class="form-input" id="inchargeStaff" placeholder="e.g. Suresh M." required autocomplete="off">
+                  <div class="autocomplete-list" id="inchargeStaffList"></div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:24px;">
+              <button type="submit" class="btn btn-primary btn-block">Start Grading Session</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Active Sessions -->
+      <div class="data-table-wrapper animate-in" style="animation-delay:0.15s">
+        <div class="data-table-header">
+          <h2>Active Grading Sessions</h2>
+        </div>
+        <div style="padding:12px 20px;" id="activeSessions"></div>
+        <div class="empty-state" id="noActiveSessions">
+          <div class="icon">—</div>
+          <p>No active grading sessions</p>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="data-table-wrapper animate-in" style="animation-delay:0.2s">
+        <div class="data-table-header">
+          <h2>Today's Grade In Log</h2>
+          <button class="btn btn-sm btn-secondary" onclick="exportToExcel()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export to Excel
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="gradeInTable">
+            <thead>
+              <tr>
+                <th>Farm</th>
+                <th>Flock</th>
+                <th>Ungraded</th>
+                <th>Handling</th>
+                <th>Grade By</th>
+                <th>Start</th>
+                <th>Staff</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="gradeInTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <div class="icon">—</div>
+            <p>No grading entries yet today</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- QR Modal -->
+  <div class="modal-overlay" id="scanModal">
+    <div class="modal-content">
+      <div class="modal-title">Scan Flock QR</div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:18px;">Scan the QR to auto-load flock data from the Inward stage.</p>
+      <div style="background:var(--bg-input);border:2px dashed var(--border);border-radius:var(--radius-sm);height:200px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.857rem;margin-bottom:18px;">Camera preview area</div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">Or enter Flock ID manually</label>
+        <input type="text" class="form-input" id="manualFlockId" placeholder="e.g. INW-1234567890">
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" onclick="loadFromQR()" style="flex:1;">Load Data</button>
+        <button class="btn btn-secondary" onclick="closeScanModal()" style="flex:1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'farmMade_gradeIn';
+    const INWARD_KEY = 'farmMade_inward';
+    const AUTO_FILL_KEY = 'farmMade_autoFill';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDateTime();
+      loadAutoFill();
+      loadAvailableFlocks();
+      renderActiveSessions();
+      renderTable();
+      updateStats();
+      setupAutocomplete('flockName', 'flockNameList', 'flocks');
+      setupAutocomplete('gradeBy', 'gradeByList', 'gradeMethods');
+      setupAutocomplete('inchargeStaff', 'inchargeStaffList', 'gradeStaff');
+    });
+
+    function initDateTime() {
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('gradeDate').value = now.toISOString().split('T')[0];
+      document.getElementById('startTime').value = now.toTimeString().slice(0, 5);
+    }
+
+    function getAutoFillData() { try { return JSON.parse(localStorage.getItem(AUTO_FILL_KEY)) || {}; } catch { return {}; } }
+
+    function saveAutoFillItem(category, value) {
+      const data = getAutoFillData();
+      if (!data[category]) data[category] = [];
+      const trimmed = value.trim();
+      if (trimmed && !data[category].includes(trimmed)) {
+        data[category].unshift(trimmed);
+        if (data[category].length > 20) data[category].pop();
+        localStorage.setItem(AUTO_FILL_KEY, JSON.stringify(data));
+      }
+    }
+
+    function loadAutoFill() {
+      const data = getAutoFillData();
+      if (data.gradeStaff && data.gradeStaff.length > 0) document.getElementById('inchargeStaff').value = data.gradeStaff[0];
+      if (data.gradeMethods && data.gradeMethods.length > 0) document.getElementById('gradeBy').value = data.gradeMethods[0];
+    }
+
+    function setupAutocomplete(inputId, listId, category) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      input.addEventListener('focus', () => showSuggestions(input, list, category));
+      input.addEventListener('input', () => showSuggestions(input, list, category));
+      input.addEventListener('blur', () => setTimeout(() => list.classList.remove('show'), 200));
+    }
+
+    function showSuggestions(input, list, category) {
+      const data = getAutoFillData();
+      const items = data[category] || [];
+      const query = input.value.toLowerCase();
+      const filtered = items.filter(i => i.toLowerCase().includes(query));
+      if (filtered.length === 0) { list.classList.remove('show'); return; }
+      list.innerHTML = filtered.map(item =>
+        `<div class="autocomplete-item" onmousedown="document.getElementById('${input.id}').value='${item.replace(/'/g, "\\'")}';">${item}</div>`
+      ).join('');
+      list.classList.add('show');
+    }
+
+    // ===== AVAILABLE FLOCKS =====
+    function loadAvailableFlocks() {
+      try {
+        const inwardEntries = JSON.parse(localStorage.getItem(INWARD_KEY)) || [];
+        const gradeEntries = getEntries();
+        const gradedFlocks = new Set(gradeEntries.map(e => e.flockName));
+        const available = inwardEntries.filter(e => !gradedFlocks.has(e.flockName));
+        const container = document.getElementById('availableFlocks');
+        const noFlocks = document.getElementById('noFlocks');
+        if (available.length === 0) { container.innerHTML = ''; noFlocks.style.display = 'block'; return; }
+        noFlocks.style.display = 'none';
+        container.innerHTML = available.map(e =>
+          `<span class="flock-chip" onclick="selectFlock('${e.flockName.replace(/'/g, "\\'")}', ${e.receivedTrayEgg || 0})">
+            ${e.flockName} — ${(e.receivedTrayEgg || 0).toLocaleString('en-IN')} eggs
+          </span>`
+        ).join('');
+      } catch { document.getElementById('noFlocks').style.display = 'block'; }
+    }
+
+    function selectFlock(name, eggs, farm) {
+      document.getElementById('flockName').value = name;
+      document.getElementById('ungradedEgg').value = eggs;
+      document.getElementById('farmName').value = farm || '';
+      showToast('Flock loaded: ' + name, 'success');
+    }
+
+    // ===== SUBMIT =====
+    function submitGradeIn(e) {
+      e.preventDefault();
+      const entry = {
+        id: 'GIN-' + Date.now(),
+        date: document.getElementById('gradeDate').value,
+        farmName: document.getElementById('farmName').value.trim(),
+        flockName: document.getElementById('flockName').value.trim(),
+        ungradedEgg: parseInt(document.getElementById('ungradedEgg').value) || 0,
+        handlingEgg: parseInt(document.getElementById('handlingEgg').value) || 0,
+        gradeBy: document.getElementById('gradeBy').value.trim(),
+        startTime: document.getElementById('startTime').value,
+        inchargeStaff: document.getElementById('inchargeStaff').value.trim(),
+        status: 'active',
+        timestamp: new Date().toISOString()
+      };
+      const entries = getEntries();
+      entries.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      saveAutoFillItem('flocks', entry.flockName);
+      saveAutoFillItem('gradeMethods', entry.gradeBy);
+      saveAutoFillItem('gradeStaff', entry.inchargeStaff);
+      renderActiveSessions(); renderTable(); updateStats(); loadAvailableFlocks();
+      showToast('Grading session started for ' + entry.flockName, 'success');
+      const keepFields = { gradeBy: entry.gradeBy, inchargeStaff: entry.inchargeStaff };
+      document.getElementById('gradeInForm').reset();
+      initDateTime();
+      Object.entries(keepFields).forEach(([k, v]) => document.getElementById(k).value = v);
+    }
+
+    function resetForm() { document.getElementById('gradeInForm').reset(); initDateTime(); loadAutoFill(); }
+
+    function getEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+
+    function getTodayEntries() {
+      const today = new Date().toISOString().split('T')[0];
+      return getEntries().filter(e => e.date === today);
+    }
+
+    // ===== ACTIVE SESSIONS =====
+    function renderActiveSessions() {
+      const container = document.getElementById('activeSessions');
+      const empty = document.getElementById('noActiveSessions');
+      const active = getEntries().filter(e => e.status === 'active');
+      if (active.length === 0) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      container.innerHTML = active.map(e => `
+        <div class="session-card">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-weight:700;font-size:0.928rem;margin-bottom:4px;">${e.farmName ? e.farmName + ' / ' : ''}${e.flockName}</div>
+              <div style="font-size:0.785rem;color:var(--text-secondary);">
+                ${(e.ungradedEgg||0).toLocaleString('en-IN')} ungraded · ${(e.handlingEgg||0).toLocaleString('en-IN')} handling · ${e.gradeBy}
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Started ${e.startTime} by ${e.inchargeStaff}</div>
+            </div>
+            <div class="session-timer"><span class="dot"></span> Active</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===== TABLE =====
+    function renderTable() {
+      const tbody = document.getElementById('gradeInTableBody');
+      const empty = document.getElementById('emptyState');
+      const entries = getTodayEntries();
+      if (entries.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = entries.map(e => `
+        <tr>
+          <td><strong>${e.farmName || '—'}</strong></td>
+          <td>${e.flockName}</td>
+          <td>${(e.ungradedEgg||0).toLocaleString('en-IN')}</td>
+          <td>${(e.handlingEgg||0).toLocaleString('en-IN')}</td>
+          <td>${e.gradeBy}</td>
+          <td>${e.startTime}</td>
+          <td>${e.inchargeStaff}</td>
+          <td><span class="badge ${e.status === 'active' ? 'badge-success' : 'badge-info'}">${e.status === 'active' ? 'Active' : 'Done'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function updateStats() {
+      const entries = getTodayEntries();
+      const active = entries.filter(e => e.status === 'active');
+      const completed = entries.filter(e => e.status !== 'active');
+      document.getElementById('statActiveSessions').textContent = active.length;
+      document.getElementById('statTotalUngraded').textContent = active.reduce((s, e) => s + (e.ungradedEgg || 0), 0).toLocaleString('en-IN');
+      document.getElementById('statCompletedToday').textContent = completed.length;
+    }
+
+    // ===== EXPORT =====
+    function exportToExcel() {
+      const entries = getTodayEntries();
+      if (entries.length === 0) { showToast('No entries to export', 'error'); return; }
+      const wsData = [['Date', 'Farm Name', 'Flock Name', 'Ungraded Egg', 'Handling Egg', 'Grade By', 'Start Time', 'Incharge/Staff', 'Status']];
+      entries.forEach(e => wsData.push([e.date, e.farmName, e.flockName, e.ungradedEgg, e.handlingEgg, e.gradeBy, e.startTime, e.inchargeStaff, e.status]));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = wsData[0].map(() => ({ wch: 16 }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Grade In');
+      XLSX.writeFile(wb, `GradeIn_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Exported to Excel', 'success');
+    }
+
+    // ===== QR =====
+    function openScanModal() { document.getElementById('scanModal').classList.add('active'); }
+    function closeScanModal() { document.getElementById('scanModal').classList.remove('active'); }
+
+    function loadFromQR() {
+      const id = document.getElementById('manualFlockId').value.trim();
+      if (!id) { showToast('Please enter a Flock ID', 'error'); return; }
+      try {
+        const inwardEntries = JSON.parse(localStorage.getItem(INWARD_KEY)) || [];
+        const match = inwardEntries.find(e => e.id === id);
+        if (match) {
+          document.getElementById('flockName').value = match.flockName;
+          document.getElementById('ungradedEgg').value = match.receivedTrayEgg || '';
+          document.getElementById('farmName').value = match.farmName || '';
+          showToast('Flock data loaded!', 'success');
+        } else {
+          document.getElementById('flockName').value = 'Flock ' + id.slice(-3);
+          showToast('Basic data loaded', 'success');
+        }
+      } catch { showToast('Could not load data', 'error'); }
+      closeScanModal();
+    }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    document.getElementById('scanModal').addEventListener('click', function(e) { if (e.target === this) closeScanModal(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packing — Farm Made Traceability</title>
+  <meta name="description" content="Farm Made Packing Stage — Pack eggs based on orders with rejection tracking">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stages-common.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.png" alt="Farm Made Foods">
+      <h1>FARM MADE</h1>
+      <span>Internal Traceability</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Processing Stages</div>
+      <a href="inward.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
+        Inward
+      </a>
+      <a href="grade-in.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        Grade In
+      </a>
+      <a href="grade-out.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+        Grade Out
+      </a>
+      <a href="packing.html" class="active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+        Packing
+      </a>
+    </nav>
+    <div class="sidebar-footer">v1.0.0 &middot; Internal Use Only</div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <span class="topbar-title">Packing</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">ADMIN</span>
+        <span class="topbar-meta" id="headerDate"></span>
+        <div class="topbar-avatar">AD</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+
+      <!-- KPI -->
+      <div class="kpi-grid animate-in">
+        <div class="kpi-card">
+          <div class="kpi-card-label">Orders Today</div>
+          <div class="kpi-card-value green" id="statOrders">0</div>
+          <div class="kpi-card-sub">packing orders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Total Packed</div>
+          <div class="kpi-card-value" id="statTotalPacked">0</div>
+          <div class="kpi-card-sub">pieces today</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Rejections</div>
+          <div class="kpi-card-value red" id="statRejections">0</div>
+          <div class="kpi-card-sub">rejected eggs</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar animate-in" style="animation-delay:0.05s;border-radius:var(--radius-md) var(--radius-md) 0 0;">
+        <button class="tab-btn active" onclick="switchTab('order')">Create Order</button>
+        <button class="tab-btn" onclick="switchTab('packing')">Packing Entry</button>
+      </div>
+
+      <!-- TAB: Order -->
+      <div class="tab-panel active" id="tab-order">
+        <div class="form-card" style="border-radius:0 0 var(--radius-md) var(--radius-md);margin-top:0;border-top:none;">
+          <div class="form-card-header">
+            <span class="form-card-title">New Order</span>
+            <button class="btn btn-sm btn-secondary" onclick="resetOrderForm()">Clear</button>
+          </div>
+          <div class="form-card-body">
+            <form id="orderForm" onsubmit="submitOrder(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Order Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="orderDate" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Location Name <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="orderLocation" placeholder="e.g. Chennai Depot" required autocomplete="off">
+                    <div class="autocomplete-list" id="orderLocationList"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Mfg Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="orderMfgDate" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Product Name <span class="required">*</span></label>
+                  <select class="form-select" id="orderProductName" required>
+                    <option value="">Select product</option>
+                    <option value="White Egg 30s">White Egg 30s</option>
+                    <option value="Brown Egg 30s">Brown Egg 30s</option>
+                    <option value="White Egg 6s">White Egg 6s</option>
+                    <option value="Brown Egg 6s">Brown Egg 6s</option>
+                    <option value="Free Range 10s">Free Range 10s</option>
+                    <option value="Organic 12s">Organic 12s</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Order Pcs <span class="required">*</span></label>
+                  <input type="number" class="form-input" id="orderPcs" placeholder="e.g. 5000" min="0" required>
+                </div>
+              </div>
+              <div style="margin-top:24px;">
+                <button type="submit" class="btn btn-primary btn-block">Create Order</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Active Orders -->
+        <div class="data-table-wrapper" style="margin-top:20px;">
+          <div class="data-table-header">
+            <h2>Active Orders</h2>
+          </div>
+          <div style="padding:12px 20px;" id="activeOrders"></div>
+          <div class="empty-state" id="noOrders" style="display:none;padding:24px;">
+            <div class="icon">—</div>
+            <p>No active orders. Create an order first.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Packing Entry -->
+      <div class="tab-panel" id="tab-packing">
+        <div class="form-card" style="border-radius:0 0 var(--radius-md) var(--radius-md);margin-top:0;border-top:none;">
+          <div class="form-card-header">
+            <span class="form-card-title">Packing Entry</span>
+            <button class="btn btn-sm btn-secondary" onclick="resetPackingForm()">Clear</button>
+          </div>
+          <div class="form-card-body">
+
+            <!-- Order Selection -->
+            <div style="margin-bottom:20px;" id="orderSelection"></div>
+
+            <form id="packingForm" onsubmit="submitPacking(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Location Name</label>
+                  <input type="text" class="form-input" id="packLocation" readonly style="background:var(--bg-base);">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Product Name</label>
+                  <input type="text" class="form-input" id="packProduct" readonly style="background:var(--bg-base);">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Order Pcs</label>
+                  <input type="number" class="form-input" id="packOrderPcs" readonly style="background:var(--bg-base);">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Packed Pcs <span class="required">*</span></label>
+                  <input type="number" class="form-input" id="packPackedPcs" placeholder="e.g. 4800" min="0" required oninput="updateProgress()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Flock Name <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="packFlock" placeholder="e.g. Flock A-12" required autocomplete="off">
+                    <div class="autocomplete-list" id="packFlockList"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Conveyor Type / No <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="packConveyor" placeholder="e.g. Conveyor A1" required autocomplete="off">
+                    <div class="autocomplete-list" id="packConveyorList"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Start Time <span class="required">*</span></label>
+                  <input type="time" class="form-input" id="packStartTime" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">End Time <span class="required">*</span></label>
+                  <input type="time" class="form-input" id="packEndTime" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Man Power <span class="required">*</span></label>
+                  <input type="number" class="form-input" id="packManPower" placeholder="e.g. 5" min="1" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Incharge / Staff <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="packStaff" placeholder="e.g. Suresh M." required autocomplete="off">
+                    <div class="autocomplete-list" id="packStaffList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Graded Egg Lanes -->
+              <div class="section-divider"><span>Graded Egg — Lane Breakdown</span></div>
+              <div class="lane-grid">
+                <div class="lane-item"><div class="lane-label">L1</div><input type="number" class="lane-input" id="packL1" min="0" placeholder="0"></div>
+                <div class="lane-item"><div class="lane-label">L2</div><input type="number" class="lane-input" id="packL2" min="0" placeholder="0"></div>
+                <div class="lane-item"><div class="lane-label">L3</div><input type="number" class="lane-input" id="packL3" min="0" placeholder="0"></div>
+                <div class="lane-item"><div class="lane-label">L4</div><input type="number" class="lane-input" id="packL4" min="0" placeholder="0"></div>
+                <div class="lane-item"><div class="lane-label">L5</div><input type="number" class="lane-input" id="packL5" min="0" placeholder="0"></div>
+                <div class="lane-item"><div class="lane-label">L6</div><input type="number" class="lane-input" id="packL6" min="0" placeholder="0"></div>
+              </div>
+
+              <!-- Progress -->
+              <div class="comparison-bar" style="margin-top:14px;">
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span class="label">Packing Progress</span>
+                    <span class="value" id="progressLabel" style="font-size:0.82rem;color:var(--accent);">0%</span>
+                  </div>
+                  <div class="progress-bar-wrapper">
+                    <div class="progress-bar-fill" id="progressBar" style="width:0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rejection Detail -->
+              <div class="section-divider"><span>Rejection Detail</span></div>
+              <div id="rejectionRows"></div>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="addRejectionRow()" style="margin-top:8px;">+ Add Rejection</button>
+
+              <div style="margin-top:24px;">
+                <button type="submit" class="btn btn-primary btn-block">Submit Packing Entry</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="data-table-wrapper animate-in" style="animation-delay:0.2s">
+        <div class="data-table-header">
+          <h2>Today's Packing Entries</h2>
+          <button class="btn btn-sm btn-secondary" onclick="exportToExcel()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export to Excel
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="packingTable">
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Product</th>
+                <th>Ordered</th>
+                <th>Packed</th>
+                <th>Flock</th>
+                <th>Conveyor</th>
+                <th>Time</th>
+                <th>Staff</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="packingTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <div class="icon">—</div>
+            <p>No packing entries yet today</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'farmMade_packing';
+    const ORDER_KEY = 'farmMade_orders';
+    const AUTO_FILL_KEY = 'farmMade_autoFill';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDateTime();
+      loadAutoFill();
+      loadActiveOrders();
+      loadOrderSelection();
+      renderTable();
+      updateStats();
+      setupAutocomplete('orderLocation', 'orderLocationList', 'locations');
+      setupAutocomplete('packFlock', 'packFlockList', 'flocks');
+      setupAutocomplete('packConveyor', 'packConveyorList', 'conveyors');
+      setupAutocomplete('packStaff', 'packStaffList', 'packStaff');
+    });
+
+    function initDateTime() {
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('orderDate').value = now.toISOString().split('T')[0];
+      document.getElementById('orderMfgDate').value = now.toISOString().split('T')[0];
+      document.getElementById('packStartTime').value = now.toTimeString().slice(0, 5);
+    }
+
+    function getAutoFillData() { try { return JSON.parse(localStorage.getItem(AUTO_FILL_KEY)) || {}; } catch { return {}; } }
+
+    function saveAutoFillItem(category, value) {
+      const data = getAutoFillData();
+      if (!data[category]) data[category] = [];
+      const trimmed = value.trim();
+      if (trimmed && !data[category].includes(trimmed)) {
+        data[category].unshift(trimmed);
+        if (data[category].length > 20) data[category].pop();
+        localStorage.setItem(AUTO_FILL_KEY, JSON.stringify(data));
+      }
+    }
+
+    function loadAutoFill() {
+      const data = getAutoFillData();
+      if (data.packStaff && data.packStaff.length > 0) document.getElementById('packStaff').value = data.packStaff[0];
+      if (data.conveyors && data.conveyors.length > 0) document.getElementById('packConveyor').value = data.conveyors[0];
+      if (data.locations && data.locations.length > 0) document.getElementById('orderLocation').value = data.locations[0];
+    }
+
+    function setupAutocomplete(inputId, listId, category) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      if (!input || !list) return;
+      input.addEventListener('focus', () => showSuggestions(input, list, category));
+      input.addEventListener('input', () => showSuggestions(input, list, category));
+      input.addEventListener('blur', () => setTimeout(() => list.classList.remove('show'), 200));
+    }
+
+    function showSuggestions(input, list, category) {
+      const data = getAutoFillData();
+      const items = data[category] || [];
+      const query = input.value.toLowerCase();
+      const filtered = items.filter(i => i.toLowerCase().includes(query));
+      if (filtered.length === 0) { list.classList.remove('show'); return; }
+      list.innerHTML = filtered.map(item =>
+        `<div class="autocomplete-item" onmousedown="document.getElementById('${input.id}').value='${item.replace(/'/g, "\\'")}';">${item}</div>`
+      ).join('');
+      list.classList.add('show');
+    }
+
+    // ===== TAB =====
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      event.target.classList.add('active');
+      if (name === 'packing') loadOrderSelection();
+    }
+
+    // ===== ORDERS =====
+    function getOrders() { try { return JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch { return []; } }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const order = {
+        id: 'ORD-' + Date.now(),
+        date: document.getElementById('orderDate').value,
+        location: document.getElementById('orderLocation').value.trim(),
+        mfgDate: document.getElementById('orderMfgDate').value,
+        productName: document.getElementById('orderProductName').value,
+        orderPcs: parseInt(document.getElementById('orderPcs').value) || 0,
+        packedPcs: 0,
+        status: 'active',
+        timestamp: new Date().toISOString()
+      };
+      const orders = getOrders();
+      orders.unshift(order);
+      localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
+      saveAutoFillItem('locations', order.location);
+      loadActiveOrders();
+      updateStats();
+      showToast('Order created: ' + order.location + ' — ' + order.productName, 'success');
+      document.getElementById('orderForm').reset();
+      initDateTime();
+      loadAutoFill();
+    }
+
+    function loadActiveOrders() {
+      const orders = getOrders().filter(o => o.status === 'active');
+      const container = document.getElementById('activeOrders');
+      const empty = document.getElementById('noOrders');
+      if (orders.length === 0) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      container.innerHTML = orders.map(o => {
+        const pct = o.orderPcs > 0 ? Math.round((o.packedPcs / o.orderPcs) * 100) : 0;
+        return `
+        <div class="session-card">
+          <div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="font-weight:700;font-size:0.928rem;">${o.location} — ${o.productName}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Order: ${o.orderPcs.toLocaleString('en-IN')} pcs · Packed: ${o.packedPcs.toLocaleString('en-IN')} pcs</div>
+            </div>
+            <span class="badge ${pct >= 100 ? 'badge-info' : 'badge-warning'}">${pct}% Packed</span>
+          </div>
+          <div class="progress-bar-wrapper"><div class="progress-bar-fill" style="width:${Math.min(pct,100)}%;"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function loadOrderSelection() {
+      const orders = getOrders().filter(o => o.status === 'active');
+      const container = document.getElementById('orderSelection');
+      if (orders.length === 0) {
+        container.innerHTML = '<div style="padding:12px;background:var(--bg-base);border-radius:var(--radius-sm);font-size:0.857rem;color:var(--text-muted);">No active orders. Create an order first.</div>';
+        return;
+      }
+      container.innerHTML = '<div style="font-size:0.714rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Select Order</div>' +
+        orders.map(o => `
+        <div class="flock-chip" onclick="selectOrder('${o.id}', '${o.location.replace(/'/g,"\\'")}', '${o.productName.replace(/'/g,"\\'")}', ${o.orderPcs})">
+          ${o.location} — ${o.productName} (${o.orderPcs.toLocaleString('en-IN')} pcs)
+        </div>`
+      ).join('');
+    }
+
+    function selectOrder(id, location, product, pcs) {
+      document.getElementById('packLocation').value = location;
+      document.getElementById('packProduct').value = product;
+      document.getElementById('packOrderPcs').value = pcs;
+      document.getElementById('packingForm').dataset.orderId = id;
+      updateProgress();
+      showToast('Order selected: ' + location, 'success');
+    }
+
+    // ===== PROGRESS =====
+    function updateProgress() {
+      const ordered = parseInt(document.getElementById('packOrderPcs').value) || 0;
+      const packed = parseInt(document.getElementById('packPackedPcs').value) || 0;
+      const pct = ordered > 0 ? Math.min(Math.round((packed / ordered) * 100), 100) : 0;
+      document.getElementById('progressLabel').textContent = pct + '%';
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    // ===== REJECTIONS =====
+    let rejectionCount = 0;
+
+    function addRejectionRow() {
+      rejectionCount++;
+      const div = document.createElement('div');
+      div.className = 'rejection-row';
+      div.id = 'rej-' + rejectionCount;
+      div.innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Reject Egg Type</label>
+          <select class="form-select rej-type">
+            <option value="">Select type</option>
+            <option value="Crack Egg">Crack Egg</option>
+            <option value="Dirty Egg">Dirty Egg</option>
+            <option value="Hairline Egg">Hairline Egg</option>
+            <option value="Abnormal Egg">Abnormal Egg</option>
+            <option value="Pullet Egg">Pullet Egg</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reject Egg Qty</label>
+          <input type="number" class="form-input rej-qty" min="0" placeholder="0">
+        </div>
+        <button type="button" class="btn-remove" onclick="removeRejection(${rejectionCount})">&times;</button>
+      `;
+      document.getElementById('rejectionRows').appendChild(div);
+    }
+
+    function removeRejection(id) {
+      const el = document.getElementById('rej-' + id);
+      if (el) el.remove();
+    }
+
+    function getRejectionsFromForm() {
+      const rows = document.querySelectorAll('.rejection-row');
+      const rejections = [];
+      rows.forEach(row => {
+        const type = row.querySelector('.rej-type').value;
+        const qty = parseInt(row.querySelector('.rej-qty').value) || 0;
+        if (type && qty > 0) rejections.push({ type, qty });
+      });
+      return rejections;
+    }
+
+    // ===== PACKING SUBMIT =====
+    function submitPacking(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('packingForm').dataset.orderId;
+      if (!orderId) { showToast('Select an order first', 'error'); return; }
+
+      const lanes = {};
+      for (let i = 1; i <= 6; i++) lanes['L' + i] = parseInt(document.getElementById('packL' + i).value) || 0;
+      const rejections = getRejectionsFromForm();
+      const totalRejected = rejections.reduce((s, r) => s + r.qty, 0);
+
+      const entry = {
+        id: 'PCK-' + Date.now(),
+        orderId,
+        date: new Date().toISOString().split('T')[0],
+        location: document.getElementById('packLocation').value.trim(),
+        productName: document.getElementById('packProduct').value.trim(),
+        orderPcs: parseInt(document.getElementById('packOrderPcs').value) || 0,
+        packedPcs: parseInt(document.getElementById('packPackedPcs').value) || 0,
+        flockName: document.getElementById('packFlock').value.trim(),
+        ...lanes,
+        conveyor: document.getElementById('packConveyor').value.trim(),
+        startTime: document.getElementById('packStartTime').value,
+        endTime: document.getElementById('packEndTime').value,
+        manPower: parseInt(document.getElementById('packManPower').value) || 0,
+        staff: document.getElementById('packStaff').value.trim(),
+        rejections,
+        totalRejected,
+        timestamp: new Date().toISOString()
+      };
+
+      const entries = getEntries();
+      entries.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+
+      // Update order packed count
+      const orders = getOrders();
+      const orderIdx = orders.findIndex(o => o.id === orderId);
+      if (orderIdx !== -1) {
+        orders[orderIdx].packedPcs = (orders[orderIdx].packedPcs || 0) + entry.packedPcs;
+        if (orders[orderIdx].packedPcs >= orders[orderIdx].orderPcs) orders[orderIdx].status = 'completed';
+        localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
+      }
+
+      saveAutoFillItem('flocks', entry.flockName);
+      saveAutoFillItem('conveyors', entry.conveyor);
+      saveAutoFillItem('packStaff', entry.staff);
+      saveAutoFillItem('locations', entry.location);
+
+      renderTable(); updateStats(); loadActiveOrders(); loadOrderSelection();
+      showToast('Packing entry saved: ' + entry.location, 'success');
+      resetPackingForm();
+    }
+
+    function resetOrderForm() { document.getElementById('orderForm').reset(); initDateTime(); loadAutoFill(); }
+
+    function resetPackingForm() {
+      document.getElementById('packingForm').reset();
+      document.getElementById('packingForm').dataset.orderId = '';
+      document.getElementById('packLocation').value = '';
+      document.getElementById('packProduct').value = '';
+      document.getElementById('packOrderPcs').value = '';
+      document.getElementById('progressLabel').textContent = '0%';
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('rejectionRows').innerHTML = '';
+      initDateTime();
+      loadAutoFill();
+    }
+
+    // ===== DATA =====
+    function getEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+
+    function getTodayEntries() {
+      const today = new Date().toISOString().split('T')[0];
+      return getEntries().filter(e => e.date === today);
+    }
+
+    // ===== TABLE =====
+    function renderTable() {
+      const tbody = document.getElementById('packingTableBody');
+      const empty = document.getElementById('emptyState');
+      const entries = getTodayEntries();
+      if (entries.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = entries.map(e => `
+        <tr>
+          <td><strong>${e.location}</strong></td>
+          <td>${e.productName}</td>
+          <td>${(e.orderPcs||0).toLocaleString('en-IN')}</td>
+          <td>${(e.packedPcs||0).toLocaleString('en-IN')}</td>
+          <td>${e.flockName}</td>
+          <td>${e.conveyor}</td>
+          <td>${e.startTime} – ${e.endTime}</td>
+          <td>${e.staff}</td>
+          <td><span class="badge badge-success">Packed</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // ===== STATS =====
+    function updateStats() {
+      const todayEntries = getTodayEntries();
+      const totalPacked = todayEntries.reduce((s, e) => s + (e.packedPcs || 0), 0);
+      const totalRejected = todayEntries.reduce((s, e) => s + (e.totalRejected || 0), 0);
+      const orderCount = getOrders().filter(o => o.date === new Date().toISOString().split('T')[0]).length;
+      document.getElementById('statOrders').textContent = orderCount;
+      document.getElementById('statTotalPacked').textContent = totalPacked.toLocaleString('en-IN');
+      document.getElementById('statRejections').textContent = totalRejected.toLocaleString('en-IN');
+    }
+
+    // ===== EXPORT =====
+    function exportToExcel() {
+      const entries = getTodayEntries();
+      if (entries.length === 0) { showToast('No entries to export', 'error'); return; }
+      const wsData = [['Date', 'Location', 'Product', 'Order Pcs', 'Packed Pcs', 'Flock', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'Conveyor', 'Start', 'End', 'Man Power', 'Staff', 'Rejections']];
+      entries.forEach(e => {
+        const rejStr = (e.rejections || []).map(r => r.type + ':' + r.qty).join('; ');
+        wsData.push([e.date, e.location, e.productName, e.orderPcs, e.packedPcs, e.flockName, e.L1||0, e.L2||0, e.L3||0, e.L4||0, e.L5||0, e.L6||0, e.conveyor, e.startTime, e.endTime, e.manPower, e.staff, rejStr]);
+      });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = wsData[0].map(() => ({ wch: 14 }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Packing');
+      XLSX.writeFile(wb, `Packing_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Exported to Excel', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

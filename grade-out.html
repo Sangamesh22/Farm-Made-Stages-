@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade Out — Farm Made Traceability</title>
+  <meta name="description" content="Farm Made Grade Out Stage — Record graded output and close sessions">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stages-common.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="logo.png" alt="Farm Made Foods">
+      <h1>FARM MADE</h1>
+      <span>Internal Traceability</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Processing Stages</div>
+      <a href="inward.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
+        Inward
+      </a>
+      <a href="grade-in.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        Grade In
+      </a>
+      <a href="grade-out.html" class="active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+        Grade Out
+      </a>
+      <a href="packing.html">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+        Packing
+      </a>
+    </nav>
+    <div class="sidebar-footer">v1.0.0 &middot; Internal Use Only</div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+        </button>
+        <span class="topbar-title">Grade Out — Output &amp; Close</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">ADMIN</span>
+        <span class="topbar-meta" id="headerDate"></span>
+        <div class="topbar-avatar">AD</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+
+      <!-- KPI -->
+      <div class="kpi-grid animate-in">
+        <div class="kpi-card">
+          <div class="kpi-card-label">Sessions to Close</div>
+          <div class="kpi-card-value green" id="statToClose">0</div>
+          <div class="kpi-card-sub">active sessions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Total Packable</div>
+          <div class="kpi-card-value" id="statTotalPackable">0</div>
+          <div class="kpi-card-sub">eggs today</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card-label">Closed Today</div>
+          <div class="kpi-card-value blue" id="statClosed">0</div>
+          <div class="kpi-card-sub">sessions completed</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar animate-in" style="animation-delay:0.05s;border-radius:var(--radius-md) var(--radius-md) 0 0;">
+        <button class="tab-btn active" onclick="switchTab('output')">Output Entry</button>
+        <button class="tab-btn" onclick="switchTab('close')">Close Session</button>
+      </div>
+
+      <!-- TAB: Output Entry -->
+      <div class="tab-panel active" id="tab-output">
+        <div class="form-card" style="border-radius:0 0 var(--radius-md) var(--radius-md);margin-top:0;border-top:none;">
+          <div class="form-card-header">
+            <span class="form-card-title">Grade Output Entry</span>
+            <button class="btn btn-sm btn-secondary" onclick="resetOutputForm()">Clear</button>
+          </div>
+          <div class="form-card-body">
+            <form id="outputForm" onsubmit="submitOutput(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="outDate" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Flock Name <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="outFlockName" placeholder="Select from active sessions" required autocomplete="off">
+                    <div class="autocomplete-list" id="outFlockNameList"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Handling Egg</label>
+                  <input type="number" class="form-input" id="outHandlingEgg" placeholder="e.g. 120" min="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Grade By <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="outGradeBy" placeholder="e.g. Machine A" required autocomplete="off">
+                    <div class="autocomplete-list" id="outGradeByList"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">End Time <span class="required">*</span></label>
+                  <input type="time" class="form-input" id="outEndTime" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Incharge / Staff <span class="required">*</span></label>
+                  <div class="autocomplete-wrapper">
+                    <input type="text" class="form-input" id="outStaff" placeholder="e.g. Suresh M." required autocomplete="off">
+                    <div class="autocomplete-list" id="outStaffList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Packable Egg Lanes -->
+              <div class="section-divider"><span>Packable Egg — Lane Breakdown</span></div>
+              <div class="lane-grid">
+                <div class="lane-item"><div class="lane-label">L1</div><input type="number" class="lane-input" id="outL1" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+                <div class="lane-item"><div class="lane-label">L2</div><input type="number" class="lane-input" id="outL2" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+                <div class="lane-item"><div class="lane-label">L3</div><input type="number" class="lane-input" id="outL3" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+                <div class="lane-item"><div class="lane-label">L4</div><input type="number" class="lane-input" id="outL4" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+                <div class="lane-item"><div class="lane-label">L5</div><input type="number" class="lane-input" id="outL5" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+                <div class="lane-item"><div class="lane-label">L6</div><input type="number" class="lane-input" id="outL6" min="0" placeholder="0" oninput="calcPackableTotal()"></div>
+              </div>
+              <div class="comparison-bar" style="margin-top:14px;">
+                <div>
+                  <span class="label">Total Packable Egg</span>
+                  <span class="value" id="outPackableTotal" style="color:var(--accent);">0</span>
+                </div>
+              </div>
+
+              <div style="margin-top:24px;">
+                <button type="submit" class="btn btn-primary btn-block">Submit Output Entry</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Close Session -->
+      <div class="tab-panel" id="tab-close">
+        <div class="form-card" style="border-radius:0 0 var(--radius-md) var(--radius-md);margin-top:0;border-top:none;">
+          <div class="form-card-header">
+            <span class="form-card-title">Close Grading Session</span>
+            <button class="btn btn-sm btn-secondary" onclick="resetCloseForm()">Clear</button>
+          </div>
+          <div class="form-card-body">
+
+            <!-- Active sessions to close -->
+            <div style="margin-bottom:20px;" id="sessionsToClose"></div>
+            <div class="empty-state" id="noSessionsToClose" style="display:none;padding:20px;">
+              <div class="icon">—</div>
+              <p>No active sessions to close</p>
+            </div>
+
+            <form id="closeForm" onsubmit="submitClose(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="closeDate" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Flock Name <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="closeFlockName" placeholder="Select from above" required readonly style="background:var(--bg-base);">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Handling Egg</label>
+                  <input type="number" class="form-input" id="closeHandlingEgg" placeholder="0" min="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Packable Egg (Total)</label>
+                  <input type="number" class="form-input" id="closePackableEgg" placeholder="Auto-summed" readonly style="background:var(--bg-base);">
+                </div>
+              </div>
+
+              <!-- Egg Category Breakdown -->
+              <div class="section-divider"><span>Egg Category Breakdown</span></div>
+              <div class="egg-category-grid">
+                <div class="form-group"><label class="form-label">Pullet Egg</label><input type="number" class="form-input egg-cat" id="closePullet" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">Table Egg</label><input type="number" class="form-input egg-cat" id="closeTable" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">Jumbo Egg</label><input type="number" class="form-input egg-cat" id="closeJumbo" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">2nd Table</label><input type="number" class="form-input egg-cat" id="close2ndTable" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">Crack Egg</label><input type="number" class="form-input egg-cat" id="closeCrack" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">Hairline Egg</label><input type="number" class="form-input egg-cat" id="closeHairline" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+                <div class="form-group"><label class="form-label">Abnormal Egg</label><input type="number" class="form-input egg-cat" id="closeAbnormal" placeholder="0" min="0" oninput="calcClosePackable()"></div>
+              </div>
+
+              <div class="form-grid" style="margin-top:16px;">
+                <div class="form-group">
+                  <label class="form-label">Grade By</label>
+                  <input type="text" class="form-input" id="closeGradeBy" placeholder="e.g. Machine A" readonly style="background:var(--bg-base);">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Close Time <span class="required">*</span></label>
+                  <input type="time" class="form-input" id="closeTime" required>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Incharge / Staff</label>
+                  <input type="text" class="form-input" id="closeStaff" placeholder="e.g. Suresh M." readonly style="background:var(--bg-base);">
+                </div>
+              </div>
+
+              <div style="margin-top:24px;">
+                <button type="submit" class="btn btn-danger btn-block">Close Session</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="data-table-wrapper animate-in" style="animation-delay:0.2s">
+        <div class="data-table-header">
+          <h2>Today's Grade Out Entries</h2>
+          <button class="btn btn-sm btn-secondary" onclick="exportToExcel()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export to Excel
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="gradeOutTable">
+            <thead>
+              <tr>
+                <th>Flock</th>
+                <th>Handling</th>
+                <th>Packable</th>
+                <th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th>
+                <th>Time</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody id="gradeOutTableBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <div class="icon">—</div>
+            <p>No grade out entries yet today</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'farmMade_gradeOut';
+    const GRADE_IN_KEY = 'farmMade_gradeIn';
+    const AUTO_FILL_KEY = 'farmMade_autoFill';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDateTime();
+      loadAutoFill();
+      loadSessionsToClose();
+      renderTable();
+      updateStats();
+      setupAutocomplete('outFlockName', 'outFlockNameList', 'activeFlocks');
+      setupAutocomplete('outGradeBy', 'outGradeByList', 'gradeMethods');
+      setupAutocomplete('outStaff', 'outStaffList', 'gradeStaff');
+    });
+
+    function initDateTime() {
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('outDate').value = now.toISOString().split('T')[0];
+      document.getElementById('outEndTime').value = now.toTimeString().slice(0, 5);
+      document.getElementById('closeDate').value = now.toISOString().split('T')[0];
+      document.getElementById('closeTime').value = now.toTimeString().slice(0, 5);
+    }
+
+    function getAutoFillData() { try { return JSON.parse(localStorage.getItem(AUTO_FILL_KEY)) || {}; } catch { return {}; } }
+
+    function saveAutoFillItem(category, value) {
+      const data = getAutoFillData();
+      if (!data[category]) data[category] = [];
+      const trimmed = value.trim();
+      if (trimmed && !data[category].includes(trimmed)) {
+        data[category].unshift(trimmed);
+        if (data[category].length > 20) data[category].pop();
+        localStorage.setItem(AUTO_FILL_KEY, JSON.stringify(data));
+      }
+    }
+
+    function loadAutoFill() {
+      const data = getAutoFillData();
+      if (data.gradeStaff && data.gradeStaff.length > 0) document.getElementById('outStaff').value = data.gradeStaff[0];
+      if (data.gradeMethods && data.gradeMethods.length > 0) document.getElementById('outGradeBy').value = data.gradeMethods[0];
+
+      // Populate active flocks for autocomplete
+      const gradeInEntries = getGradeInEntries();
+      const activeFlocks = gradeInEntries.filter(e => e.status === 'active').map(e => e.flockName);
+      data.activeFlocks = activeFlocks;
+      localStorage.setItem(AUTO_FILL_KEY, JSON.stringify(data));
+    }
+
+    function getGradeInEntries() { try { return JSON.parse(localStorage.getItem(GRADE_IN_KEY)) || []; } catch { return []; } }
+
+    function setupAutocomplete(inputId, listId, category) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      input.addEventListener('focus', () => showSuggestions(input, list, category));
+      input.addEventListener('input', () => showSuggestions(input, list, category));
+      input.addEventListener('blur', () => setTimeout(() => list.classList.remove('show'), 200));
+    }
+
+    function showSuggestions(input, list, category) {
+      const data = getAutoFillData();
+      const items = data[category] || [];
+      const query = input.value.toLowerCase();
+      const filtered = items.filter(i => i.toLowerCase().includes(query));
+      if (filtered.length === 0) { list.classList.remove('show'); return; }
+      list.innerHTML = filtered.map(item =>
+        `<div class="autocomplete-item" onmousedown="document.getElementById('${input.id}').value='${item.replace(/'/g, "\\'")}';">${item}</div>`
+      ).join('');
+      list.classList.add('show');
+    }
+
+    // ===== TAB SWITCHING =====
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      event.target.classList.add('active');
+      if (name === 'close') loadSessionsToClose();
+    }
+
+    // ===== LANE CALC =====
+    function calcPackableTotal() {
+      let total = 0;
+      for (let i = 1; i <= 6; i++) total += parseInt(document.getElementById('outL' + i).value) || 0;
+      document.getElementById('outPackableTotal').textContent = total.toLocaleString('en-IN');
+    }
+
+    function calcClosePackable() {
+      const ids = ['closePullet', 'closeTable', 'closeJumbo', 'close2ndTable', 'closeCrack', 'closeHairline', 'closeAbnormal'];
+      let total = 0;
+      ids.forEach(id => total += parseInt(document.getElementById(id).value) || 0);
+      document.getElementById('closePackableEgg').value = total;
+    }
+
+    // ===== SESSIONS TO CLOSE =====
+    function loadSessionsToClose() {
+      const gradeInEntries = getGradeInEntries();
+      const active = gradeInEntries.filter(e => e.status === 'active');
+      const container = document.getElementById('sessionsToClose');
+      const empty = document.getElementById('noSessionsToClose');
+      if (active.length === 0) { container.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      container.innerHTML = active.map(e => `
+        <div class="session-card" style="cursor:pointer;" onclick="selectSessionToClose('${e.id}', '${e.flockName.replace(/'/g, "\\'")}', '${e.gradeBy.replace(/'/g, "\\'")}', '${e.inchargeStaff.replace(/'/g, "\\'")}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div style="font-weight:700;font-size:0.928rem;">${e.flockName}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Started ${e.startTime} · ${e.gradeBy} · ${(e.ungradedEgg||0).toLocaleString('en-IN')} eggs</div>
+            </div>
+            <span class="badge badge-warning">Click to Close</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectSessionToClose(id, flock, gradeBy, staff) {
+      document.getElementById('closeFlockName').value = flock;
+      document.getElementById('closeGradeBy').value = gradeBy;
+      document.getElementById('closeStaff').value = staff;
+      document.getElementById('closeFlockName').dataset.sessionId = id;
+      showToast('Session selected: ' + flock, 'success');
+    }
+
+    // ===== SUBMIT OUTPUT =====
+    function submitOutput(e) {
+      e.preventDefault();
+      const lanes = {};
+      let packableTotal = 0;
+      for (let i = 1; i <= 6; i++) {
+        lanes['L' + i] = parseInt(document.getElementById('outL' + i).value) || 0;
+        packableTotal += lanes['L' + i];
+      }
+      const entry = {
+        id: 'GOUT-' + Date.now(),
+        type: 'output',
+        date: document.getElementById('outDate').value,
+        flockName: document.getElementById('outFlockName').value.trim(),
+        handlingEgg: parseInt(document.getElementById('outHandlingEgg').value) || 0,
+        packableEgg: packableTotal,
+        ...lanes,
+        gradeBy: document.getElementById('outGradeBy').value.trim(),
+        endTime: document.getElementById('outEndTime').value,
+        staff: document.getElementById('outStaff').value.trim(),
+        timestamp: new Date().toISOString()
+      };
+      const entries = getEntries();
+      entries.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      saveAutoFillItem('gradeMethods', entry.gradeBy);
+      saveAutoFillItem('gradeStaff', entry.staff);
+      renderTable(); updateStats();
+      showToast('Output entry saved for ' + entry.flockName, 'success');
+      resetOutputForm();
+    }
+
+    // ===== SUBMIT CLOSE =====
+    function submitClose(e) {
+      e.preventDefault();
+      const sessionId = document.getElementById('closeFlockName').dataset.sessionId;
+      if (!sessionId) { showToast('Select a session to close first', 'error'); return; }
+
+      const entry = {
+        id: 'GCLOSE-' + Date.now(),
+        type: 'close',
+        sessionId: sessionId,
+        date: document.getElementById('closeDate').value,
+        flockName: document.getElementById('closeFlockName').value.trim(),
+        handlingEgg: parseInt(document.getElementById('closeHandlingEgg').value) || 0,
+        packableEgg: parseInt(document.getElementById('closePackableEgg').value) || 0,
+        pulletEgg: parseInt(document.getElementById('closePullet').value) || 0,
+        tableEgg: parseInt(document.getElementById('closeTable').value) || 0,
+        jumboEgg: parseInt(document.getElementById('closeJumbo').value) || 0,
+        secondTable: parseInt(document.getElementById('close2ndTable').value) || 0,
+        crackEgg: parseInt(document.getElementById('closeCrack').value) || 0,
+        hairlineEgg: parseInt(document.getElementById('closeHairline').value) || 0,
+        abnormalEgg: parseInt(document.getElementById('closeAbnormal').value) || 0,
+        gradeBy: document.getElementById('closeGradeBy').value.trim(),
+        closeTime: document.getElementById('closeTime').value,
+        staff: document.getElementById('closeStaff').value.trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      // Mark Grade In session as closed
+      const gradeInEntries = getGradeInEntries();
+      const idx = gradeInEntries.findIndex(e => e.id === sessionId);
+      if (idx !== -1) {
+        gradeInEntries[idx].status = 'closed';
+        localStorage.setItem(GRADE_IN_KEY, JSON.stringify(gradeInEntries));
+      }
+
+      const entries = getEntries();
+      entries.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderTable(); updateStats(); loadSessionsToClose();
+      showToast('Session closed for ' + entry.flockName, 'success');
+      resetCloseForm();
+    }
+
+    function resetOutputForm() {
+      document.getElementById('outputForm').reset();
+      initDateTime();
+      loadAutoFill();
+      document.getElementById('outPackableTotal').textContent = '0';
+    }
+
+    function resetCloseForm() {
+      document.getElementById('closeForm').reset();
+      initDateTime();
+      document.getElementById('closeFlockName').dataset.sessionId = '';
+    }
+
+    // ===== DATA =====
+    function getEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+
+    function getTodayEntries() {
+      const today = new Date().toISOString().split('T')[0];
+      return getEntries().filter(e => e.date === today);
+    }
+
+    // ===== TABLE =====
+    function renderTable() {
+      const tbody = document.getElementById('gradeOutTableBody');
+      const empty = document.getElementById('emptyState');
+      const entries = getTodayEntries();
+      if (entries.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      tbody.innerHTML = entries.map(e => `
+        <tr>
+          <td><strong>${e.flockName}</strong></td>
+          <td>${(e.handlingEgg||0).toLocaleString('en-IN')}</td>
+          <td>${(e.packableEgg||0).toLocaleString('en-IN')}</td>
+          <td>${e.L1||0}</td><td>${e.L2||0}</td><td>${e.L3||0}</td><td>${e.L4||0}</td><td>${e.L5||0}</td><td>${e.L6||0}</td>
+          <td>${e.endTime || e.closeTime || '—'}</td>
+          <td><span class="badge ${e.type==='close' ? 'badge-info' : 'badge-success'}">${e.type==='close' ? 'Closed' : 'Output'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // ===== STATS =====
+    function updateStats() {
+      const gradeInEntries = getGradeInEntries();
+      const active = gradeInEntries.filter(e => e.status === 'active');
+      const todayEntries = getTodayEntries();
+      const closed = todayEntries.filter(e => e.type === 'close');
+      const totalPackable = todayEntries.reduce((s, e) => s + (e.packableEgg || 0), 0);
+      document.getElementById('statToClose').textContent = active.length;
+      document.getElementById('statTotalPackable').textContent = totalPackable.toLocaleString('en-IN');
+      document.getElementById('statClosed').textContent = closed.length;
+    }
+
+    // ===== EXPORT =====
+    function exportToExcel() {
+      const entries = getTodayEntries();
+      if (entries.length === 0) { showToast('No entries to export', 'error'); return; }
+      const wsData = [['Date', 'Flock', 'Type', 'Handling', 'Packable', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'Pullet', 'Table', 'Jumbo', '2nd Table', 'Crack', 'Hairline', 'Abnormal', 'Time', 'Staff']];
+      entries.forEach(e => wsData.push([e.date, e.flockName, e.type, e.handlingEgg||0, e.packableEgg||0, e.L1||0, e.L2||0, e.L3||0, e.L4||0, e.L5||0, e.L6||0, e.pulletEgg||'', e.tableEgg||'', e.jumboEgg||'', e.secondTable||'', e.crackEgg||'', e.hairlineEgg||'', e.abnormalEgg||'', e.endTime||e.closeTime||'', e.staff||'']));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = wsData[0].map(() => ({ wch: 14 }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Grade Out');
+      XLSX.writeFile(wb, `GradeOut_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Exported to Excel', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
